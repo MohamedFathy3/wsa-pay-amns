@@ -1,5 +1,5 @@
 /* Ledger Atelier utility: currency values remain labelled and are never totaled across currencies without conversion. */
-import type { ApiEnvelope, ApiRecord } from "@/lib/api";
+import type { ApiEnvelope, ApiRecord } from "@/lib/api/types";
 
 export const asRecord = (value: unknown): ApiRecord => value && typeof value === "object" && !Array.isArray(value) ? value as ApiRecord : {};
 export const asArray = (value: unknown): ApiRecord[] => Array.isArray(value) ? value.filter((item) => item && typeof item === "object") as ApiRecord[] : [];

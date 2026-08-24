@@ -4,7 +4,8 @@
 import { FormEvent, useState } from "react";
 import { Building2, Landmark, LoaderCircle, Plus, X } from "lucide-react";
 import { toast } from "sonner";
-import { api, type ApiRecord } from "@/lib/api";
+import type { ApiRecord } from "@/lib/api/types";
+import { systemBankService } from "@/lib/services/system-bank-service";
 
 type BankFields = {
   account_name: string; account_type: string; account_number: string; bank_name: string; bank_country: string;
@@ -17,7 +18,7 @@ const fields: Array<[keyof BankFields, string]> = [["account_name", "Account nam
 
 export function SystemBanksWorkspace() {
   const [open, setOpen] = useState(false); const [saving, setSaving] = useState(false);
-  async function save(values: ApiRecord) { setSaving(true); try { await api.post("/api/bank-account", values); toast.success("System bank account saved", { description: "The API confirmed the settlement account." }); setOpen(false); } catch (reason) { toast.error("Bank account was not saved", { description: reason instanceof Error ? reason.message : "The API rejected the supplied details." }); } finally { setSaving(false); } }
+  async function save(values: ApiRecord) { setSaving(true); try { await systemBankService.create(values); toast.success("System bank account saved", { description: "The API confirmed the settlement account." }); setOpen(false); } catch (reason) { toast.error("Bank account was not saved", { description: reason instanceof Error ? reason.message : "The API rejected the supplied details." }); } finally { setSaving(false); } }
   return <><section className="system-bank-register"><article className="ledger-panel system-bank-hero"><span className="stamp"><Landmark size={19} /></span><div><p className="section-kicker">SYSTEM SETTLEMENT REGISTER</p><h2>WSA PAY bank accounts</h2><p>Register an account belonging to the WSA PAY system. This workspace is separate from member bank details and only submits the documented bank-account contract.</p></div><button className="primary-action" onClick={() => setOpen(true)}><Plus size={16} /> Add system account</button></article><article className="ledger-panel system-bank-note"><Building2 size={19} /><div><b>System-level account</b><p>Use this form for WSA PAY beneficiary and settlement details. Member accounts remain visible inside each member dossier.</p></div></article></section>{open && <SystemBankForm saving={saving} onClose={() => setOpen(false)} onSave={save} />}</>;
 }
 

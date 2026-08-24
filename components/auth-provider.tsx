@@ -2,7 +2,9 @@
 
 /* Ledger Atelier authentication: session handling is explicit, centralised, and never places credentials in source code. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { api, clearStoredSession, getStoredAdmin, getStoredToken, storeSession, type ApiRecord } from "@/lib/api";
+import type { ApiRecord } from "@/lib/api/types";
+import { clearStoredSession, getStoredAdmin, getStoredToken, sessionKeys, storeSession } from "@/lib/api/session";
+import { authService } from "@/lib/services/auth-service";
 
 type AuthContextValue = {
   admin: ApiRecord | null;
@@ -26,9 +28,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const cached = getStoredAdmin();
       if (cached && active) setAdmin(cached);
       try {
-        const response = await api.currentAdmin();
+        const response = await authService.current();
         const current = response.data;
-        if (current && active) { setAdmin(current); storeSession(getStoredToken()!, current, Boolean(localStorage.getItem("wsa_pay_admin_token"))); }
+        if (current && active) { setAdmin(current); storeSession(getStoredToken()!, current, Boolean(localStorage.getItem(sessionKeys.token))); }
       } catch { if (active) reset(); }
       finally { if (active) setLoading(false); }
     }
@@ -39,14 +41,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [reset]);
 
   const login = useCallback(async (email: string, password: string, persistent: boolean) => {
-    const response = await api.login(email, password);
+    const response = await authService.login(email, password);
     if (!response.token || !response.data) throw new Error(response.message || "The server did not return a valid administrator session.");
     storeSession(response.token, response.data, persistent);
     setAdmin(response.data);
   }, []);
 
   const logout = useCallback(async () => {
-    try { await api.logout(); } finally { reset(); }
+    try { await authService.logout(); } finally { reset(); }
   }, [reset]);
 
   const value = useMemo(() => ({ admin, loading, login, logout }), [admin, loading, login, logout]);
