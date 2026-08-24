@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
+import { toast } from "sonner";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -13,18 +14,16 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
     setSubmitting(true);
     try {
       await login(email.trim(), password, remember);
       router.replace("/admin/dashboard");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Unable to sign in. Please try again.");
+      toast.error("Unable to sign in", { description: reason instanceof Error ? reason.message : "Please check the administrator credentials and try again." });
     } finally {
       setSubmitting(false);
     }
@@ -67,8 +66,6 @@ export default function LoginPage() {
           <p className="login-subtitle">Verify administrator credentials before reviewing live member balances and payment movement.</p>
           <p className="ledger-register">SECURE REGISTER · ADMINISTRATOR ACCESS 01</p>
 
-          {error && <div className="form-alert" role="alert">{error}</div>}
-
           <label className="field-label" htmlFor="email">Email address</label>
           <div className="input-wrap">
             <Mail size={18} aria-hidden="true" />
@@ -77,7 +74,7 @@ export default function LoginPage() {
 
           <div className="field-row">
             <label className="field-label" htmlFor="password">Password</label>
-            <button type="button" className="text-button" onClick={() => setError("Contact the WSA PAY platform owner to reset administrator access.")}>Forgot password?</button>
+            <button type="button" className="text-button" onClick={() => toast.info("Password reset access", { description: "Contact the WSA PAY platform owner to reset administrator access." })}>Forgot password?</button>
           </div>
           <div className="input-wrap">
             <LockKeyhole size={18} aria-hidden="true" />
