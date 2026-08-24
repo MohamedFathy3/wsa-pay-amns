@@ -49,6 +49,7 @@ The `components/member/member-page.tsx` file is now a **data and action coordina
 | Dashboard | `dashboard/dashboard-page.tsx` | `use-dashboard-data.ts`, `currency-ribbon.tsx`, `flow-summary.tsx`, `activity-section.tsx`, `attention-queue.tsx`, `recent-transactions.tsx` |
 | Generic admin module | `modules/module-page.tsx` | `use-module-records.ts`, `use-module-actions.ts`, `module-toolbar.tsx`, `module-table.tsx`, `module-states.tsx` |
 | System Banks | `system-bank-workspace.tsx` | `banks/system-bank-register.tsx`, `banks/system-bank-form.tsx`, `banks/system-bank-types.ts` |
+| Settings | `settings/settings-page.tsx` | Reuses the complete system-bank workspace so WSA PAY-owned settlement accounts are configured from Settings. |
 | Member application | `user-create-form.tsx` | `users/use-user-application.ts`, `users/company-profile-section.tsx`, `users/operating-profile-section.tsx`, `users/administrator-section.tsx`, `users/logo-upload-field.tsx` |
 
 ## Endpoint modules
