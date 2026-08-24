@@ -1,6 +1,8 @@
 /* Ledger Atelier: restrained editorial financial operations design with WSA Ledger Violet as the decision signal. */
 import type { Metadata } from "next";
 import "./globals.css";
+import "./member.css";
+import "./ledger-auth.css";
 import { AuthProvider } from "@/components/auth-provider";
 
 export const metadata: Metadata = {

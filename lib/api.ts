@@ -86,6 +86,21 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return payload as T;
 }
 
+async function requestBlob(path: string, body: unknown): Promise<Blob> {
+  const headers = new Headers({ Accept: "application/pdf, application/octet-stream, application/json" });
+  const token = tokenFromAnyStore();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  headers.set("Content-Type", "application/json");
+  const response = await fetch(`${baseUrl}${path}`, { method: "POST", headers, body: JSON.stringify(body), cache: "no-store" });
+  if (!response.ok) {
+    const text = await response.text();
+    let payload: unknown = text;
+    try { payload = text ? JSON.parse(text) : null; } catch { /* keep text as a fallback */ }
+    throw new ApiError(formatServerError(payload, response.status), response.status);
+  }
+  return response.blob();
+}
+
 const json = (value: unknown) => JSON.stringify(value);
 
 export const api = {
@@ -103,4 +118,5 @@ export const api = {
   put: <T = ApiEnvelope>(path: string, body: unknown) => request<T>(path, { method: "PUT", body: body instanceof FormData ? body : json(body) }),
   delete: <T = ApiEnvelope>(path: string, body?: unknown) => request<T>(path, { method: "DELETE", body: body === undefined ? undefined : json(body) }),
   index: <T = ApiEnvelope>(path: string, body: ApiRecord, page = 1) => request<T>(`${path}${page > 1 ? `?page=${page}` : ""}`, { method: "POST", body: json(body) }),
+  download: (path: string, body: ApiRecord) => requestBlob(path, body),
 };

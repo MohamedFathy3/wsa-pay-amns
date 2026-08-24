@@ -61,10 +61,11 @@ export default function LoginPage() {
             <span className="stamp"><LockKeyhole size={17} /></span>
             <div>
               <p className="section-kicker">ADMIN ACCESS</p>
-              <h2>Welcome back</h2>
+              <h2>Open today’s control ledger</h2>
             </div>
           </div>
-          <p className="login-subtitle">Sign in to your WSA PAY Administration account.</p>
+          <p className="login-subtitle">Verify administrator credentials before reviewing live member balances and payment movement.</p>
+          <p className="ledger-register">SECURE REGISTER · ADMINISTRATOR ACCESS 01</p>
 
           {error && <div className="form-alert" role="alert">{error}</div>}
 
