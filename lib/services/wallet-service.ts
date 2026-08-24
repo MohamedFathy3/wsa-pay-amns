@@ -1,12 +1,8 @@
-/* Wallet service: real wallets, financial movements, history, and exports. */
-import { httpClient } from "@/lib/api/http-client";
-import type { ApiRecord } from "@/lib/api/types";
-
-export const walletService = {
-  list: (body: ApiRecord, page = 1) => httpClient.index("/api/wallets/index", body, page),
-  create: (memberId: string, currency: string, balance: number) => httpClient.post(`/api/members/${memberId}/wallet`, { currency, balance }),
-  transact: (memberId: string, values: ApiRecord) => httpClient.post(`/api/members/${memberId}/wallet/transaction`, values),
-  history: (memberId: string, body: ApiRecord, page = 1) => httpClient.index(`/api/history-wallet-transactions/${memberId}/index`, body, page),
-  exportHistory: (memberId: string, body: ApiRecord) => httpClient.download(`/api/history-wallet-transactions/${memberId}/pdf`, body),
-  approve: (transactionId: string | number) => httpClient.post(`/api/admin/wallet-transactions/${transactionId}/approve`),
-};
+/* Wallet service barrel: stable domain API composed from one-endpoint modules. */
+import { walletApproveEndpoint } from "./wallets/wallet-approve-endpoint";
+import { walletCreateEndpoint } from "./wallets/wallet-create-endpoint";
+import { walletHistoryEndpoint } from "./wallets/wallet-history-endpoint";
+import { walletHistoryPdfEndpoint } from "./wallets/wallet-history-pdf-endpoint";
+import { walletListEndpoint } from "./wallets/wallet-list-endpoint";
+import { walletTransactionEndpoint } from "./wallets/wallet-transaction-endpoint";
+export const walletService = { list: walletListEndpoint, create: walletCreateEndpoint, transact: walletTransactionEndpoint, history: walletHistoryEndpoint, exportHistory: walletHistoryPdfEndpoint, approve: walletApproveEndpoint };

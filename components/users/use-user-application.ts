@@ -1,0 +1,11 @@
+"use client";
+
+/* User application controller: country loading, payload construction, API submission, and Toast feedback. */
+import { FormEvent, useEffect, useState } from "react";
+import { toast } from "sonner";
+import type { ApiRecord } from "@/lib/api/types";
+import { countryService } from "@/lib/services/directory-service";
+import { memberService } from "@/lib/services/member-service";
+import { unwrapRows } from "@/lib/format";
+import { initialApplicationValues, type ApplicationValues } from "./application-types";
+export function useUserApplication(onClose: () => void, onCreated: () => Promise<void>) { const [values, setValues] = useState<ApplicationValues>(initialApplicationValues); const [logo, setLogo] = useState<File | null>(null); const [countries, setCountries] = useState<ApiRecord[]>([]); const [saving, setSaving] = useState(false); useEffect(() => { let active = true; countryService.list({ filters: { active: true }, orderBy: "name", orderByDirection: "asc", perPage: 260, paginate: 0, deleted: false }).then((response) => { if (active) setCountries(unwrapRows(response)); }).catch(() => { if (active) toast.error("Countries could not load", { description: "You may still enter the country identifier when it is available." }); }); return () => { active = false; }; }, []); const update = (field: string, value: string) => setValues((current) => ({ ...current, [field]: value })); async function submit(event: FormEvent) { event.preventDefault(); if (!values.name.trim() || !values.email_company.trim() || !values.email.trim()) { toast.error("Complete required user fields", { description: "Company name, company email, and administrator email are required." }); return; } setSaving(true); try { const form = new FormData(); Object.entries(values).forEach(([key, value]) => { if (value.trim()) form.set(key, value.trim()); }); if (logo) form.set("logo", logo); await memberService.createApplication(form); toast.success("User application created", { description: "The API accepted the member registration." }); await onCreated(); onClose(); } catch (reason) { toast.error("User application was not created", { description: reason instanceof Error ? reason.message : "The API rejected the submitted details." }); } finally { setSaving(false); } } return { values, logo, countries, saving, update, setLogo, submit }; }

@@ -39,3 +39,18 @@ The `components/member/member-page.tsx` file is now a **data and action coordina
 | `member-account-widgets.tsx` | Read-only sub-account and bank-account tables. |
 | `member-modals.tsx` | Wallet creation, funding/withdrawal, and sub-account form state and validation. |
 | `member-types.ts` | Feature-local tabs, filter contract, supported currencies, statuses, and currency presentation metadata. |
+
+## Complete feature decomposition
+
+| Feature | Route coordinator | Dedicated files |
+|---|---|---|
+| Login | `app/login/page.tsx` | `auth/login-brand-panel.tsx`, `auth/login-form.tsx`, `auth/use-login-controller.ts` |
+| Admin shell | `app/admin/layout.tsx` | `admin/sidebar.tsx`, `admin/topbar.tsx`, `admin/use-admin-session-guard.ts`, `admin/admin-layout.tsx` |
+| Dashboard | `dashboard/dashboard-page.tsx` | `use-dashboard-data.ts`, `currency-ribbon.tsx`, `flow-summary.tsx`, `activity-section.tsx`, `attention-queue.tsx`, `recent-transactions.tsx` |
+| Generic admin module | `modules/module-page.tsx` | `use-module-records.ts`, `use-module-actions.ts`, `module-toolbar.tsx`, `module-table.tsx`, `module-states.tsx` |
+| System Banks | `system-bank-workspace.tsx` | `banks/system-bank-register.tsx`, `banks/system-bank-form.tsx`, `banks/system-bank-types.ts` |
+| Member application | `user-create-form.tsx` | `users/use-user-application.ts`, `users/company-profile-section.tsx`, `users/operating-profile-section.tsx`, `users/administrator-section.tsx`, `users/logo-upload-field.tsx` |
+
+## Endpoint modules
+
+Each documented endpoint now has a narrowly scoped request module beneath `lib/services/<domain>/`, while compact domain barrels keep consuming UI code readable. This includes independent modules for administrator login/logout/current identity; member list/detail/application/status/sub-account; wallet list/create/transaction/history/PDF/approve; and country list/active state.

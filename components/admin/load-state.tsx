@@ -1,0 +1,3 @@
+/* Load state: unified loading, error, and no-record feedback for all ledger pages. */
+import { LoaderCircle, X } from "lucide-react";
+export function LoadState({ error, empty, loading }: { error?: string; empty?: boolean; loading?: boolean }) { if (loading) return <div className="state-card"><LoaderCircle className="spin" size={22} /><span>Loading the latest platform records…</span></div>; if (error) return <div className="state-card state-error"><X size={22} /><span>{error}</span></div>; if (empty) return <div className="state-card"><img src="/manus-storage/wsa-pay-empty-state_57c0362c.png" alt="" /><span>No real records were returned for this view.</span></div>; return null; }
