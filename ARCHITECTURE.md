@@ -26,3 +26,16 @@
 ## Extension rule
 
 When adding a feature, create or extend its domain service first, then its feature component, then import that component from the associated route. This keeps endpoint contracts, UI state, and route composition isolated from one another.
+
+## Member Page widgets
+
+The `components/member/member-page.tsx` file is now a **data and action coordinator** only. Its visual sections and local form states are isolated as follows:
+
+| Widget file | Responsibility |
+|---|---|
+| `member-profile.tsx` | Identity register, country details, account status, and primary action controls. |
+| `member-tabs.tsx` | Section navigation for wallet activity, history, sub-accounts, and banking. |
+| `member-wallet-widgets.tsx` | Currency wallet cards, recent movements, filters, export, and history pagination. |
+| `member-account-widgets.tsx` | Read-only sub-account and bank-account tables. |
+| `member-modals.tsx` | Wallet creation, funding/withdrawal, and sub-account form state and validation. |
+| `member-types.ts` | Feature-local tabs, filter contract, supported currencies, statuses, and currency presentation metadata. |
