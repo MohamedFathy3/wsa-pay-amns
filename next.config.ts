@@ -1,14 +1,34 @@
 import type { NextConfig } from "next";
 
+const ledgerAliases = ["deposits", "withdrawals", "payments", "transfers"];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  allowedDevOrigins: ["3000-ia7gy8l5c7zg01rs8ahea-8062c3d9.sg1.manus.computer", "127.0.0.1"],
-  images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "*.manus.computer" },
-      { protocol: "https", hostname: "apipay.wsa-elite.com" },
-    ],
-  },
+  poweredByHeader: false,
+  // Keeps bookmarks to the previous dashboard working.
+  redirects: async () => [
+    {
+      source: "/admin/users/:id",
+      destination: "/admin/members/:id",
+      permanent: false,
+    },
+    { source: "/admin/users", destination: "/admin/members", permanent: false },
+    {
+      source: "/admin/settings",
+      destination: "/admin/bank-accounts",
+      permanent: false,
+    },
+    {
+      source: "/admin/banks",
+      destination: "/admin/bank-accounts",
+      permanent: false,
+    },
+    ...ledgerAliases.map(name => ({
+      source: `/admin/${name}`,
+      destination: "/admin/transactions",
+      permanent: false,
+    })),
+  ],
 };
 
 export default nextConfig;

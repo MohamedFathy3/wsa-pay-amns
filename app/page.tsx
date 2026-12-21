@@ -1,6 +1,6 @@
-/* Ledger Atelier: the entry route resolves to the secure, deliberately uncluttered administrator sign-in. */
 import { redirect } from "next/navigation";
+import { appConfig } from "@/shared/config/app.config";
 
 export default function Home() {
-  redirect("/login");
+  redirect(appConfig.routes.home);
 }

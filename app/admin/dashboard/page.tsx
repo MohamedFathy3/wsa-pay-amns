@@ -1,8 +1,8 @@
-"use client";
+import type { Metadata } from "next";
+import { OverviewPage } from "@/features/overview/overview-page";
 
-/* Ledger Atelier: the dashboard treats real financial data as a daily ledger, keeping every currency distinct. */
-import { DashboardPage as DashboardScreen } from "@/components/dashboard/dashboard-page";
+export const metadata: Metadata = { title: "Overview" };
 
-export default function DashboardPage() {
-  return <DashboardScreen />;
+export default function Page() {
+  return <OverviewPage />;
 }

@@ -1,8 +1,6 @@
-"use client";
+import { notFound } from "next/navigation";
 
-/* Ledger Atelier: operational modules reveal true API-backed records in a restrained tabular work surface. */
-import { ModulePage } from "@/components/modules/module-page";
-
-export default function DynamicModulePage() {
-  return <ModulePage />;
+/** Unknown admin addresses. Real pages have their own folders. */
+export default function UnknownAdminPage() {
+  notFound();
 }

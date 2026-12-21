@@ -1,2 +1,0 @@
-/* Application field: repeated labelled input primitive with required-state treatment. */
-export function ApplicationField({ label, value, onChange, required, type = "text" }: { label: string; value: string; onChange: (value: string) => void; required?: boolean; type?: string }) { return <label className="field-label modal-field">{label}{required && <em>Required</em>}<input required={required} type={type} value={value} onChange={(event) => onChange(event.target.value)} /></label>; }

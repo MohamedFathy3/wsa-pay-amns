@@ -1,6 +1,6 @@
-/* Ledger Atelier: a persistent operational edge lets finance teams move through the system without losing context. */
-import { AdminConsole } from "@/components/admin/admin-layout";
+import type { ReactNode } from "react";
+import { AdminShell } from "@/features/auth/admin-shell";
 
-export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <AdminConsole>{children}</AdminConsole>;
+export default function AdminLayout({ children }: { children: ReactNode }) {
+  return <AdminShell>{children}</AdminShell>;
 }

@@ -1,23 +1,33 @@
-/* Ledger Atelier: restrained editorial financial operations design with WSA Ledger Violet as the decision signal. */
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { AuthProvider } from "@/features/auth/auth.hooks";
+import { appConfig } from "@/shared/config/app.config";
+import { AppToaster } from "@/shared/layout/app-toaster";
+import { themeCss, themeScript } from "@/shared/layout/theme";
+import { QueryProvider } from "@/shared/providers/query-provider";
 import "./globals.css";
-import "./member.css";
-import "./ledger-auth.css";
-import "./workspaces.css";
-import { AuthProvider } from "@/components/auth-provider";
-import { Toaster } from "sonner";
+
+const { brand } = appConfig;
 
 export const metadata: Metadata = {
-  title: "WSA PAY Admin",
-  description: "WSA PAY financial operations platform for administrators.",
-  icons: { icon: "/manus-storage/wsa-pay-mark_ea6056e5.png" },
+  title: { default: `${brand.name} Admin`, template: `%s · ${brand.name}` },
+  description: brand.description,
+  robots: { index: false, follow: false },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // The script sets data-theme before React loads, hence the suppression.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: themeCss }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
-        <AuthProvider>{children}<Toaster position="top-right" richColors closeButton toastOptions={{ className: "wsa-toast" }} /></AuthProvider>
+        <QueryProvider>
+          <AuthProvider>{children}</AuthProvider>
+          <AppToaster />
+        </QueryProvider>
       </body>
     </html>
   );
