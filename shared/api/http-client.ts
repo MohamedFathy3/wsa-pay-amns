@@ -10,7 +10,8 @@ type Method = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
 /** What services depend on, so the transport can be swapped or faked in tests. */
 export interface HttpTransport {
   request(method: Method, path: string, body?: Dto): Promise<unknown>;
-  download(path: string, body: Dto): Promise<Blob>;
+  /** POST with a body, or GET when no body is given. */
+  download(path: string, body?: Dto): Promise<Blob>;
 }
 
 function messageFrom(payload: unknown, status: number): string {
@@ -58,9 +59,10 @@ export class HttpClient implements HttpTransport {
     return payload;
   }
 
-  async download(path: string, body: Dto): Promise<Blob> {
+  async download(path: string, body?: Dto): Promise<Blob> {
     const accept = "application/pdf, application/octet-stream";
-    const response = await this.send("POST", path, accept, body);
+    const method = body === undefined ? "GET" : "POST";
+    const response = await this.send(method, path, accept, body);
     if (!response.ok)
       this.assertOk(response.status, parseBody(await response.text()));
     return response.blob();

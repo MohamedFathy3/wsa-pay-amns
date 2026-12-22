@@ -28,6 +28,7 @@ export const createMemberDto = z.object({
   state: optional,
   postal_code: optional.max(20, "Use up to 20 characters"),
   country_id: optional,
+  network_id: optional,
   status: z.enum(appConfig.memberStatuses),
   first_name_administrator: optional,
   middle_name_administrator: optional,

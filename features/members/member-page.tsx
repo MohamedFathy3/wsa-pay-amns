@@ -4,6 +4,7 @@ import { ArrowLeft, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
+import { NetworkBadge } from "@/features/networks/network-badge";
 import { LedgerPanel } from "@/features/transactions/ledger-panel";
 import type { EntryType } from "@/features/wallets/wallet.dto";
 import {
@@ -33,6 +34,9 @@ const OpenWalletModal = dynamic(
   () => import("@/features/wallets/open-wallet-modal")
 );
 const SubAccountModal = dynamic(() => import("./sub-account-modal"));
+const MemberNetworkModal = dynamic(
+  () => import("@/features/networks/member-network-modal")
+);
 
 const statusActions: Record<MemberStatus, string> = {
   approved: "Approve member",
@@ -46,6 +50,7 @@ type Dialog =
   | { kind: "wallet"; currency: Currency }
   | { kind: "status"; status: MemberStatus }
   | { kind: "user" }
+  | { kind: "network" }
   | { kind: "password"; id: string; email: string }
   | { kind: "sign-in"; id: string; email: string }
   | null;
@@ -74,7 +79,9 @@ export function MemberPage({ id }: { id: string }) {
     <>
       <PageHeader
         title={member.name}
-        description={[`#${id}`, member.country].filter(Boolean).join(" · ")}
+        description={[`#${id}`, member.country, member.network?.name]
+          .filter(Boolean)
+          .join(" · ")}
         eyebrow={
           <Link
             href={appConfig.routes.members}
@@ -120,6 +127,21 @@ export function MemberPage({ id }: { id: string }) {
               ["Login email", member.loginEmail],
             ]}
           />
+          <div className="border-line mt-5 flex flex-wrap items-center justify-between gap-3 rounded-md border p-3">
+            <div>
+              <div className="text-muted mb-1.5 text-[11px] font-bold uppercase">
+                Network
+              </div>
+              <NetworkBadge large network={member.network} />
+            </div>
+            <Button
+              small
+              variant="outline"
+              onClick={() => setDialog({ kind: "network" })}
+            >
+              Change network
+            </Button>
+          </div>
           <div className="mt-6 flex flex-wrap gap-2">
             {appConfig.memberStatuses
               .filter(status => status !== member.status)
@@ -237,6 +259,13 @@ export function MemberPage({ id }: { id: string }) {
           memberId={id}
           memberName={member.name}
           currency={dialog.currency}
+          onClose={close}
+        />
+      )}
+      {dialog?.kind === "network" && (
+        <MemberNetworkModal
+          memberId={id}
+          current={member.network}
           onClose={close}
         />
       )}

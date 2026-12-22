@@ -3,6 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { NetworkSelect } from "@/features/networks/network-select";
+import { useNetworkOptions } from "@/features/networks/network.hooks";
 import { useCountryOptions } from "@/features/countries/country.hooks";
 import { errorMessage } from "@/shared/api/api-error";
 import { appConfig } from "@/shared/config/app.config";
@@ -20,7 +22,7 @@ import { useCreateMember } from "./member.hooks";
 
 type TextField = Exclude<
   keyof CreateMemberInput,
-  "logo" | "status" | "country_id"
+  "logo" | "status" | "country_id" | "network_id"
 >;
 
 const mainFields: [TextField, string, string?][] = [
@@ -56,6 +58,7 @@ export default function CreateMemberModal({
   } | null>(null);
   const create = useCreateMember();
   const countries = useCountryOptions();
+  const networks = useNetworkOptions();
   const { register, control, handleSubmit, getValues, formState } = useForm<
     CreateMemberInput,
     unknown,
@@ -67,6 +70,7 @@ export default function CreateMemberModal({
         [...mainFields, ...extraFields].map(([name]) => [name, ""])
       ) as Record<TextField, string>),
       country_id: "",
+      network_id: "",
       status: "pending",
     },
   });
@@ -118,6 +122,12 @@ export default function CreateMemberModal({
               ))}
             </Select>
           </Field>
+          <Field label="Network">
+            <NetworkSelect
+              emptyLabel="No network"
+              {...register("network_id")}
+            />
+          </Field>
           <Field label="Initial status">
             <Select {...register("status")}>
               {appConfig.memberStatuses.map(status => (
@@ -166,6 +176,12 @@ export default function CreateMemberModal({
               ],
               ["Administrator email", review.member.email],
               ["Country", country?.name],
+              [
+                "Network",
+                networks.data?.find(
+                  item => item.id === review.member.network_id
+                )?.name,
+              ],
               ["Initial status", review.member.status],
               ["Logo", review.member.logo?.name],
             ]}

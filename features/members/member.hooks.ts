@@ -4,7 +4,7 @@ import { useApiMutation } from "@/shared/api/use-api-mutation";
 import type { MemberStatus } from "@/shared/config/app.config";
 import { pagedQuery } from "@/shared/providers/query-provider";
 import type { CreateMemberInput, CreateSubAccount } from "./member.dto";
-import { memberService } from "./member.service";
+import { memberService, type MemberFilters } from "./member.service";
 
 const memberQuery = (id: string) =>
   queryOptions({
@@ -12,34 +12,11 @@ const memberQuery = (id: string) =>
     queryFn: () => memberService.get(id),
   });
 
-export const useMembers = (page: number, enabled: boolean) =>
+export const useMembers = (filters: MemberFilters, page: number) =>
   useQuery({
-    queryKey: [...queryKeys.members, "page", page],
-    queryFn: () => memberService.page(page),
-    enabled,
+    queryKey: [...queryKeys.members, "page", filters, page],
+    queryFn: () => memberService.page(filters, page),
     ...pagedQuery,
-  });
-
-/** Searches name, ID and emails across the member list loaded once. */
-export const useMemberSearch = (search: string) =>
-  useQuery({
-    queryKey: [...queryKeys.members, "all"],
-    queryFn: () => memberService.all(),
-    enabled: search !== "",
-    select: ({ rows, ...rest }) => {
-      const term = search.toLowerCase();
-      return {
-        ...rest,
-        loaded: rows.length,
-        rows: rows.filter(
-          row =>
-            row.id === term.replace(/^#/, "") ||
-            [row.name, row.companyName, row.companyEmail, row.loginEmail].some(
-              value => value.toLowerCase().includes(term)
-            )
-        ),
-      };
-    },
   });
 
 export const useActiveMembers = () =>

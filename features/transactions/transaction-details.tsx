@@ -1,5 +1,7 @@
 "use client";
 
+import { FileDown } from "lucide-react";
+
 import { useState } from "react";
 import { formatDate, formatDateTime } from "@/shared/lib/date";
 import { formatMoney } from "@/shared/lib/money";
@@ -8,7 +10,7 @@ import { ConfirmModal } from "@/shared/ui/confirm-modal";
 import { DetailList, type Detail } from "@/shared/ui/detail-list";
 import { Modal } from "@/shared/ui/modal";
 import { Notice } from "@/shared/ui/notice";
-import { useApproveTransaction } from "./transaction.hooks";
+import { useApproveTransaction, useReceipt } from "./transaction.hooks";
 import {
   movements,
   type Movement,
@@ -33,6 +35,7 @@ export function TransactionDetails({
 }) {
   const [approving, setApproving] = useState(false);
   const approve = useApproveTransaction();
+  const receipt = useReceipt();
   const action = `Approve ${movements[row.movement].toLowerCase()}`;
 
   const details: Detail[] = [
@@ -68,11 +71,19 @@ export function TransactionDetails({
   return (
     <Modal title="Ledger entry details" onClose={onClose}>
       <DetailList items={details} />
-      {row.state === "pending" && row.movement !== "other" && (
-        <Button className="mt-6" onClick={() => setApproving(true)}>
-          Review approval
+      <div className="mt-6 flex flex-wrap gap-2">
+        {row.state === "pending" && row.movement !== "other" && (
+          <Button onClick={() => setApproving(true)}>Review approval</Button>
+        )}
+        <Button
+          variant="outline"
+          icon={<FileDown size={17} />}
+          loading={receipt.isPending}
+          onClick={() => receipt.mutate(row.id)}
+        >
+          Download receipt (PDF)
         </Button>
-      )}
+      </div>
     </Modal>
   );
 }

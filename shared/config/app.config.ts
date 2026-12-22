@@ -104,6 +104,7 @@ export const appConfig = {
     member: (id: string) => `/admin/members/${encodeURIComponent(id)}`,
     transactions: "/admin/transactions",
     reconciliation: "/admin/reconciliation",
+    networks: "/admin/networks",
   },
 
   /** Add a page to the menu by adding one line here. Icons: shared/layout/nav-icons.ts */
@@ -113,6 +114,7 @@ export const appConfig = {
       items: [
         { label: "Overview", href: "/admin/dashboard", icon: "overview" },
         { label: "Members", href: "/admin/members", icon: "members" },
+        { label: "Networks", href: "/admin/networks", icon: "networks" },
         {
           label: "Transaction ledger",
           href: "/admin/transactions",

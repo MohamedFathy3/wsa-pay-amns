@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { networkOf } from "@/features/networks/network.model";
 import { walletModel } from "@/features/wallets/wallet.model";
 import { asRecord, asRecords, rawRecord, text } from "@/shared/api/fields";
 import type { Tone } from "@/shared/ui/badge";
@@ -20,6 +21,7 @@ export const memberModel = rawRecord.transform(row => {
     phone: text(row.phone),
     status: text(row.status).toLowerCase() || "pending",
     country: text(country.name, row.country_name),
+    network: networkOf(row.network),
     address: [row.address_one, row.address_two, row.city, row.state]
       .map(part => text(part))
       .filter(Boolean)

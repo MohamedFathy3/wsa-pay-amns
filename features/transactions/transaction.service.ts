@@ -31,6 +31,11 @@ class TransactionService extends BaseService {
     return this.http.download(path, dto);
   }
 
+  /** One entry's PDF receipt. */
+  receipt(id: string) {
+    return this.http.download(`/api/transactions-pdf/receipt/${this.id(id)}`);
+  }
+
   approve(id: string) {
     const path = `/api/admin/wallet-transactions/${this.id(id)}/approve`;
     return this.http.request("POST", path);

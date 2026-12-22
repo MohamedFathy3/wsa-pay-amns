@@ -6,6 +6,8 @@ export const queryKeys = {
   transactions: ["transactions"],
   admins: ["admins"],
   roles: ["roles"],
+  networks: ["networks"],
+  audit: ["audit"],
   bankAccounts: ["bank-accounts"],
   countries: ["countries"],
 } as const;

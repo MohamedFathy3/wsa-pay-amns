@@ -6,6 +6,8 @@ export type LedgerFilters = {
   currency: string;
   movement: Movement | "";
   status: "" | "pending" | "approved";
+  /** Either party belongs to this network (whole-platform ledger only). */
+  network_id: string;
   from: string;
   to: string;
 };
@@ -17,6 +19,7 @@ export const emptyFilters: LedgerFilters = {
   currency: "",
   movement: "",
   status: "",
+  network_id: "",
   from: "",
   to: "",
 };

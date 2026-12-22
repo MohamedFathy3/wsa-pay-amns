@@ -32,6 +32,15 @@ export const useApproveTransaction = () =>
     invalidate: [queryKeys.transactions, queryKeys.wallets, queryKeys.members],
   });
 
+export const useReceipt = () =>
+  useMutation({
+    mutationFn: (id: string) => transactionService.receipt(id),
+    onSuccess: (blob, id) => downloadBlob(blob, `receipt-${id}.pdf`),
+    onError: error => {
+      toast.error(errorMessage(error));
+    },
+  });
+
 export const useStatementPdf = (memberId: string) =>
   useMutation({
     mutationFn: (filters: LedgerFilters) =>
