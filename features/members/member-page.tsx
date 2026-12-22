@@ -1,7 +1,8 @@
 "use client";
 
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Trash2 } from "lucide-react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
 import { NetworkBadge } from "@/features/networks/network-badge";
@@ -34,6 +35,8 @@ const OpenWalletModal = dynamic(
   () => import("@/features/wallets/open-wallet-modal")
 );
 const SubAccountModal = dynamic(() => import("./sub-account-modal"));
+const DeleteMemberModal = dynamic(() => import("./delete-member-modal"));
+const EditMemberModal = dynamic(() => import("./edit-member-modal"));
 
 const statusActions: Record<MemberStatus, string> = {
   approved: "Approve member",
@@ -47,11 +50,14 @@ type Dialog =
   | { kind: "wallet"; currency: Currency }
   | { kind: "status"; status: MemberStatus }
   | { kind: "user" }
+  | { kind: "delete" }
+  | { kind: "edit" }
   | { kind: "password"; id: string; email: string }
   | { kind: "sign-in"; id: string; email: string }
   | null;
 
 export function MemberPage({ id }: { id: string }) {
+  const router = useRouter();
   const [dialog, setDialog] = useState<Dialog>(null);
   const query = useMember(id);
   const changeStatus = useMemberStatus(id);
@@ -101,6 +107,20 @@ export function MemberPage({ id }: { id: string }) {
               onClick={() => setDialog({ kind: "entry", type: "withdraw" })}
             >
               Record money returned
+            </Button>
+            <Button
+              variant="outline"
+              icon={<Pencil size={16} />}
+              onClick={() => setDialog({ kind: "edit" })}
+            >
+              Edit member
+            </Button>
+            <Button
+              variant="danger"
+              icon={<Trash2 size={16} />}
+              onClick={() => setDialog({ kind: "delete" })}
+            >
+              Delete member
             </Button>
           </>
         }
@@ -247,6 +267,16 @@ export function MemberPage({ id }: { id: string }) {
           memberName={member.name}
           currency={dialog.currency}
           onClose={close}
+        />
+      )}
+      {dialog?.kind === "edit" && (
+        <EditMemberModal member={member} onClose={close} />
+      )}
+      {dialog?.kind === "delete" && (
+        <DeleteMemberModal
+          member={member}
+          onClose={close}
+          onDeleted={() => router.replace(appConfig.routes.members)}
         />
       )}
       {dialog?.kind === "user" && (

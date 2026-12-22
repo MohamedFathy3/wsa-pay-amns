@@ -1,5 +1,5 @@
 import { appConfig } from "@/shared/config/app.config";
-import { ApiError } from "./api-error";
+import { ApiError, fieldErrorsFrom } from "./api-error";
 import type { Dto } from "./dto";
 import { sessionStore } from "./session-store";
 
@@ -21,8 +21,9 @@ function messageFrom(payload: unknown, status: number): string {
       error?: unknown;
       errors?: Record<string, string | string[]>;
     };
-    const details = errors ? Object.values(errors).flat().join(" ") : "";
-    if (details) return details;
+    // A field-by-field list is shown by errorMessage(); this is the summary.
+    if (Object.keys(fieldErrorsFrom(errors)).length)
+      return "Some fields need attention.";
     // Wallet endpoints answer with `error`, the others with `message`.
     for (const text of [message, error])
       if (typeof text === "string" && text) return text;
@@ -99,7 +100,12 @@ export class HttpClient implements HttpTransport {
 
   private assertOk(status: number, payload: unknown) {
     if (status < 400) return;
-    throw new ApiError(messageFrom(payload, status), status);
+    const errors = (payload as { errors?: unknown } | null)?.errors;
+    throw new ApiError(
+      messageFrom(payload, status),
+      status,
+      fieldErrorsFrom(errors)
+    );
   }
 }
 

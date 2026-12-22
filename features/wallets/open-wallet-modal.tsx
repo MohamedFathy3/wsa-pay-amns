@@ -3,12 +3,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
-import { errorMessage } from "@/shared/api/api-error";
 import type { Currency } from "@/shared/config/app.config";
 import { Button } from "@/shared/ui/button";
 import { Field, Input } from "@/shared/ui/field";
+import { FormError } from "@/shared/ui/form-error";
 import { Modal } from "@/shared/ui/modal";
-import { Notice } from "@/shared/ui/notice";
 import { createWalletForm } from "./wallet.dto";
 import { useOpenWallet } from "./wallet.hooks";
 
@@ -24,7 +23,7 @@ export default function OpenWalletModal({
   onClose: () => void;
 }) {
   const open = useOpenWallet(memberId, currency);
-  const { register, handleSubmit, formState } = useForm<
+  const form = useForm<
     z.input<typeof createWalletForm>,
     unknown,
     z.output<typeof createWalletForm>
@@ -32,6 +31,7 @@ export default function OpenWalletModal({
     resolver: zodResolver(createWalletForm),
     defaultValues: { balance: "" },
   });
+  const { register, handleSubmit, formState } = form;
   return (
     <Modal title={`Enable ${currency}`} busy={open.isPending} onClose={onClose}>
       <form
@@ -55,7 +55,7 @@ export default function OpenWalletModal({
             {...register("balance")}
           />
         </Field>
-        {open.error && <Notice tone="error">{errorMessage(open.error)}</Notice>}
+        <FormError error={open.error} form={form} />
         <Button type="submit" loading={open.isPending}>
           Open {currency} wallet
         </Button>

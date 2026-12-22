@@ -6,10 +6,13 @@ import type { MemberStatus } from "@/shared/config/app.config";
 import {
   createMemberDto,
   createSubAccountDto,
+  deleteMembersDto,
+  updateMemberDto,
   memberStatusDto,
   resetPasswordDto,
   type CreateMemberInput,
   type CreateSubAccount,
+  type UpdateMemberInput,
 } from "./member.dto";
 import { memberModel } from "./member.model";
 
@@ -45,6 +48,19 @@ class MemberService extends BaseService {
   create(input: CreateMemberInput) {
     const dto = toFormData(toDto(createMemberDto, input));
     return this.http.request("POST", "/api/application-form", dto);
+  }
+
+  /** Blank fields are sent too, so clearing a field clears it in the API. */
+  update(id: string, input: UpdateMemberInput) {
+    const form = toFormData(toDto(updateMemberDto, input), { keepEmpty: true });
+    form.set("_method", "PATCH");
+    return this.http.request("POST", `/api/members/${this.id(id)}`, form);
+  }
+
+  /** Soft delete: the member is hidden; wallets and ledger rows are kept. */
+  remove(id: string) {
+    const dto = toDto(deleteMembersDto, { ids: [Number(id)] });
+    return this.http.request("DELETE", `/api/members/${this.id(id)}`, dto);
   }
 
   setStatus(id: string, status: MemberStatus) {

@@ -8,6 +8,7 @@ const countryModel = rawRecord.transform(row => ({
   id: text(row.id),
   name: text(row.name),
   code: text(row.code),
+  flag: text(row.flag),
   active: flag(row.active),
 }));
 export type Country = z.output<typeof countryModel>;

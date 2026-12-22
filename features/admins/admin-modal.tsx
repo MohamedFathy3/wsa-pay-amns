@@ -3,11 +3,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
-import { errorMessage } from "@/shared/api/api-error";
 import { Button } from "@/shared/ui/button";
 import { Field, Input } from "@/shared/ui/field";
+import { FormError } from "@/shared/ui/form-error";
 import { Modal } from "@/shared/ui/modal";
-import { Notice } from "@/shared/ui/notice";
 import { createAdminDto, updateAdminDto, type AdminInput } from "./admin.dto";
 import type { useAdmins } from "./admin.hooks";
 import type { Admin } from "./admin.service";
@@ -22,11 +21,7 @@ export default function AdminModal({
   onClose: () => void;
 }) {
   const active = admin ? update : create;
-  const { register, handleSubmit, getValues, formState } = useForm<
-    AdminInput,
-    unknown,
-    z.output<typeof updateAdminDto>
-  >({
+  const form = useForm<AdminInput, unknown, z.output<typeof updateAdminDto>>({
     resolver: zodResolver(admin ? updateAdminDto : createAdminDto),
     defaultValues: {
       name: admin?.name ?? "",
@@ -34,6 +29,7 @@ export default function AdminModal({
       password: "",
     },
   });
+  const { register, handleSubmit, getValues, formState } = form;
   const { errors } = formState;
   const close = () => {
     active.reset();
@@ -70,9 +66,7 @@ export default function AdminModal({
             />
           </Field>
         </div>
-        {active.error && (
-          <Notice tone="error">{errorMessage(active.error)}</Notice>
-        )}
+        <FormError error={active.error} form={form} />
         <Button type="submit" loading={active.isPending}>
           {admin ? "Save changes" : "Add administrator"}
         </Button>

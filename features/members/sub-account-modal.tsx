@@ -2,9 +2,9 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { errorMessage } from "@/shared/api/api-error";
 import { Button } from "@/shared/ui/button";
 import { Field, Input } from "@/shared/ui/field";
+import { FormError } from "@/shared/ui/form-error";
 import { Modal } from "@/shared/ui/modal";
 import { Notice } from "@/shared/ui/notice";
 import { createSubAccountDto, type CreateSubAccount } from "./member.dto";
@@ -25,10 +25,11 @@ export default function SubAccountModal({
   onClose: () => void;
 }) {
   const add = useAddSubAccount(memberId);
-  const { register, handleSubmit, formState } = useForm<CreateSubAccount>({
+  const form = useForm<CreateSubAccount>({
     resolver: zodResolver(createSubAccountDto),
     defaultValues: { name: "", display_name: "", email: "", phone: "" },
   });
+  const { register, handleSubmit, formState } = form;
   return (
     <Modal title="Add company user" busy={add.isPending} onClose={onClose}>
       <form
@@ -53,7 +54,7 @@ export default function SubAccountModal({
           The backend gives new users a random password and keeps them pending.
           After adding, use “Approve sign-in” and “Email new password”.
         </Notice>
-        {add.error && <Notice tone="error">{errorMessage(add.error)}</Notice>}
+        <FormError error={add.error} form={form} />
         <Button type="submit" loading={add.isPending}>
           Add user
         </Button>

@@ -6,13 +6,12 @@ import { Controller, useForm } from "react-hook-form";
 import { NetworkSelect } from "@/features/networks/network-select";
 import { useNetworkOptions } from "@/features/networks/network.hooks";
 import { useCountryOptions } from "@/features/countries/country.hooks";
-import { errorMessage } from "@/shared/api/api-error";
 import { appConfig } from "@/shared/config/app.config";
 import { Button } from "@/shared/ui/button";
 import { DetailList } from "@/shared/ui/detail-list";
 import { Field, Input, Select } from "@/shared/ui/field";
+import { FormError } from "@/shared/ui/form-error";
 import { Modal } from "@/shared/ui/modal";
-import { Notice } from "@/shared/ui/notice";
 import {
   createMemberDto,
   type CreateMember,
@@ -59,11 +58,7 @@ export default function CreateMemberModal({
   const create = useCreateMember();
   const countries = useCountryOptions();
   const networks = useNetworkOptions();
-  const { register, control, handleSubmit, getValues, formState } = useForm<
-    CreateMemberInput,
-    unknown,
-    CreateMember
-  >({
+  const form = useForm<CreateMemberInput, unknown, CreateMember>({
     resolver: zodResolver(createMemberDto),
     defaultValues: {
       ...(Object.fromEntries(
@@ -74,6 +69,7 @@ export default function CreateMemberModal({
       status: "pending",
     },
   });
+  const { register, control, handleSubmit, getValues, formState } = form;
   const { errors } = formState;
 
   const renderField = ([name, label, type]: [TextField, string, string?]) => (
@@ -161,6 +157,7 @@ export default function CreateMemberModal({
             </Field>
           )}
         />
+        <FormError error={create.error} form={form} />
         <Button type="submit">Review member</Button>
       </form>
 
@@ -186,9 +183,11 @@ export default function CreateMemberModal({
               ["Logo", review.member.logo?.name],
             ]}
           />
-          {create.error && (
-            <Notice tone="error">{errorMessage(create.error)}</Notice>
-          )}
+          <FormError
+            error={create.error}
+            form={form}
+            onFieldErrors={() => setReview(null)}
+          />
           <div className="flex gap-3">
             <Button
               loading={create.isPending}

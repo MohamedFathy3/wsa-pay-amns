@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -22,6 +22,7 @@ import { useMembers, useMemberSearch, usePrefetchMember } from "./member.hooks";
 import { memberTone, type Member } from "./member.model";
 
 const CreateMemberModal = dynamic(() => import("./create-member-modal"));
+const DeleteMemberModal = dynamic(() => import("./delete-member-modal"));
 
 export function MembersPage() {
   const params = useSearchParams();
@@ -29,6 +30,7 @@ export function MembersPage() {
   const [network, setNetwork] = useState(params.get("network") ?? "");
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
+  const [deleting, setDeleting] = useState<Member | null>(null);
   const term = useDebounced(search.trim());
   const filtering = term !== "" || network !== "";
   const paged = useMembers(page, !filtering);
@@ -82,14 +84,25 @@ export function MembersPage() {
     {
       header: "Action",
       cell: row => (
-        <Link
-          href={appConfig.routes.member(row.id)}
-          onPointerEnter={() => prefetch(row.id)}
-          onFocus={() => prefetch(row.id)}
-          className="text-primary-dark font-bold whitespace-nowrap hover:underline"
-        >
-          Open member
-        </Link>
+        <div className="flex items-center gap-1">
+          <Link
+            href={appConfig.routes.member(row.id)}
+            onPointerEnter={() => prefetch(row.id)}
+            onFocus={() => prefetch(row.id)}
+            className="text-primary-dark font-bold whitespace-nowrap hover:underline"
+          >
+            Open member
+          </Link>
+          <button
+            type="button"
+            aria-label={`Delete ${row.name}`}
+            title="Delete member"
+            onClick={() => setDeleting(row)}
+            className="text-muted hover:bg-danger-soft hover:text-danger ml-2 grid size-9 place-items-center rounded-md transition-colors"
+          >
+            <Trash2 size={16} />
+          </button>
+        </div>
       ),
     },
   ];
@@ -154,6 +167,12 @@ export function MembersPage() {
         )}
       </Card>
       {creating && <CreateMemberModal onClose={() => setCreating(false)} />}
+      {deleting && (
+        <DeleteMemberModal
+          member={deleting}
+          onClose={() => setDeleting(null)}
+        />
+      )}
     </>
   );
 }

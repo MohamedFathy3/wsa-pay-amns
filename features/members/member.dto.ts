@@ -44,6 +44,16 @@ export const createMemberDto = z.object({
 export type CreateMemberInput = z.input<typeof createMemberDto>;
 export type CreateMember = z.output<typeof createMemberDto>;
 
+/**
+ * PATCH /api/members/{id} (sent as POST + _method=PATCH so a logo can travel).
+ * Password and status are left out: they have their own actions.
+ */
+export const updateMemberDto = createMemberDto.omit({
+  password: true,
+  status: true,
+});
+export type UpdateMemberInput = z.input<typeof updateMemberDto>;
+
 /** POST /api/members/{id}/status */
 export const memberStatusDto = z.object({
   status: z.enum(appConfig.memberStatuses),
@@ -64,4 +74,9 @@ export type CreateSubAccount = z.infer<typeof createSubAccountDto>;
 /** POST /api/email-reset-password */
 export const resetPasswordDto = z.object({
   user_id: z.string().regex(/^\d+$/).transform(Number),
+});
+
+/** DELETE /api/members/{id} — the API reads the ids from the body. */
+export const deleteMembersDto = z.object({
+  ids: z.array(z.number().int().positive()).min(1),
 });

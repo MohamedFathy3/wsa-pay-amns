@@ -3,7 +3,11 @@ import { queryKeys } from "@/shared/api/query-keys";
 import { useApiMutation } from "@/shared/api/use-api-mutation";
 import type { MemberStatus } from "@/shared/config/app.config";
 import { pagedQuery } from "@/shared/providers/query-provider";
-import type { CreateMemberInput, CreateSubAccount } from "./member.dto";
+import type {
+  CreateMemberInput,
+  CreateSubAccount,
+  UpdateMemberInput,
+} from "./member.dto";
 import { memberService } from "./member.service";
 
 const memberQuery = (id: string) =>
@@ -70,6 +74,20 @@ export const useCreateMember = () =>
     mutationFn: (input: CreateMemberInput) => memberService.create(input),
     success: "Member created.",
     invalidate: [queryKeys.members, queryKeys.wallets],
+  });
+
+export const useUpdateMember = (id: string) =>
+  useApiMutation({
+    mutationFn: (input: UpdateMemberInput) => memberService.update(id, input),
+    success: "Member updated.",
+    invalidate: [queryKeys.members, queryKeys.member(id)],
+  });
+
+export const useDeleteMember = () =>
+  useApiMutation({
+    mutationFn: (id: string) => memberService.remove(id),
+    success: "Member deleted.",
+    invalidate: [queryKeys.members],
   });
 
 export const useMemberStatus = (id: string) =>

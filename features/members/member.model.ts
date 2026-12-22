@@ -43,6 +43,27 @@ export const memberModel = rawRecord.transform(row => {
       email: text(item.email),
       phone: text(item.phone),
     })),
+    /** Raw values for the edit form, in the API's own field names. */
+    form: {
+      name: text(row.name),
+      display_name: text(row.displayName, row.display_name),
+      email_company: text(row.email_company),
+      email: text(row.email),
+      phone: text(row.phone),
+      fax: text(row.fax),
+      address_one: text(row.address_one),
+      address_two: text(row.address_two),
+      city: text(row.city),
+      state: text(row.state),
+      postal_code: text(row.postalCode, row.postal_code),
+      country_id: text(country.id, row.country_id),
+      network_id: text(asRecord(row.network).id, row.network_id),
+      first_name_administrator: text(row.first_name_administrator),
+      middle_name_administrator: text(row.middle_name_administrator),
+      last_name_administrator: text(row.last_name_administrator),
+      mobile_administrator: text(row.mobile_administrator),
+      phone_administrator: text(row.phone_administrator),
+    },
     bankAccounts: asRecords(row.bankAccounts ?? row.bank_accounts).map(
       item => ({
         id: text(item.id),

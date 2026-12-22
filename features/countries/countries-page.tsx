@@ -8,6 +8,7 @@ import { Card } from "@/shared/ui/card";
 import { DataTable, TwoLines } from "@/shared/ui/data-table";
 import { Field, Input } from "@/shared/ui/field";
 import { PageHeader } from "@/shared/ui/page-header";
+import { CountryFlag } from "./country-flag";
 import { Pagination } from "@/shared/ui/pagination";
 import { useCountries, useCountryActive } from "./country.hooks";
 
@@ -43,7 +44,16 @@ export function CountriesPage() {
           columns={[
             {
               header: "Country",
-              cell: row => <TwoLines top={row.name} bottom={row.code} />,
+              cell: row => (
+                <span className="flex items-center gap-3">
+                  <CountryFlag
+                    flag={row.flag}
+                    code={row.code}
+                    name={row.name}
+                  />
+                  <TwoLines top={row.name} bottom={row.code} />
+                </span>
+              ),
             },
             {
               header: "Status",

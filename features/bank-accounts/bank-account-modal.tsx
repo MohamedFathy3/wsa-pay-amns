@@ -2,10 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { errorMessage } from "@/shared/api/api-error";
 import { appConfig } from "@/shared/config/app.config";
 import { Button } from "@/shared/ui/button";
 import { Checkbox, Field, Input, Select } from "@/shared/ui/field";
+import { FormError } from "@/shared/ui/form-error";
 import { Modal } from "@/shared/ui/modal";
 import { Notice } from "@/shared/ui/notice";
 import {
@@ -33,7 +33,7 @@ export default function BankAccountModal({
   onClose: () => void;
 }) {
   const saving = account ? update : create;
-  const { register, handleSubmit, formState } = useForm<BankAccountInput>({
+  const form = useForm<BankAccountInput>({
     resolver: zodResolver(bankAccountDto),
     defaultValues: account
       ? {
@@ -43,6 +43,7 @@ export default function BankAccountModal({
         }
       : empty,
   });
+  const { register, handleSubmit, formState } = form;
   const close = () => {
     saving.reset();
     onClose();
@@ -81,9 +82,7 @@ export default function BankAccountModal({
           ))}
         </div>
         <Checkbox label="Publish to members" {...register("active")} />
-        {saving.error && (
-          <Notice tone="error">{errorMessage(saving.error)}</Notice>
-        )}
+        <FormError error={saving.error} form={form} />
         <Button type="submit" loading={saving.isPending}>
           Save instructions
         </Button>

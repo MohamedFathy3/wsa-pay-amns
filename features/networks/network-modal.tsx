@@ -2,11 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { errorMessage } from "@/shared/api/api-error";
 import { Button } from "@/shared/ui/button";
 import { Field, Input } from "@/shared/ui/field";
+import { FormError } from "@/shared/ui/form-error";
 import { Modal } from "@/shared/ui/modal";
-import { Notice } from "@/shared/ui/notice";
 import { NetworkBadge } from "./network-badge";
 import { networkDto, type NetworkInput } from "./network.dto";
 import type { useNetworks } from "./network.hooks";
@@ -22,10 +21,11 @@ export default function NetworkModal({
   onClose: () => void;
 }) {
   const saving = network ? update : create;
-  const { register, handleSubmit, watch, formState } = useForm<NetworkInput>({
+  const form = useForm<NetworkInput>({
     resolver: zodResolver(networkDto),
     defaultValues: { name: network?.name ?? "" },
   });
+  const { register, handleSubmit, watch, formState } = form;
   const name = watch("name");
   const close = () => {
     saving.reset();
@@ -56,9 +56,7 @@ export default function NetworkModal({
         <Field label="Network name" error={formState.errors.name?.message}>
           <Input autoComplete="off" {...register("name")} />
         </Field>
-        {saving.error && (
-          <Notice tone="error">{errorMessage(saving.error)}</Notice>
-        )}
+        <FormError error={saving.error} form={form} />
         <Button type="submit" loading={saving.isPending}>
           {network ? "Save name" : "Add network"}
         </Button>

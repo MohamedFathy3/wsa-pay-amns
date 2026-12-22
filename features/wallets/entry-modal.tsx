@@ -3,13 +3,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { errorMessage } from "@/shared/api/api-error";
 import { appConfig } from "@/shared/config/app.config";
 import { dayKey, formatDate } from "@/shared/lib/date";
 import { formatMoney, toCents } from "@/shared/lib/money";
 import { Button } from "@/shared/ui/button";
 import { DetailList } from "@/shared/ui/detail-list";
 import { Checkbox, Field, Input, Select, Textarea } from "@/shared/ui/field";
+import { FormError } from "@/shared/ui/form-error";
 import { Modal } from "@/shared/ui/modal";
 import { Notice } from "@/shared/ui/notice";
 import {
@@ -53,11 +53,7 @@ export default function EntryModal({
   const balanceOf = (currency: string) =>
     wallets.find(wallet => wallet.currency === currency)?.balance ?? 0;
 
-  const { register, handleSubmit, setError, formState } = useForm<
-    EntryInput,
-    unknown,
-    Entry
-  >({
+  const form = useForm<EntryInput, unknown, Entry>({
     resolver: zodResolver(entryForm),
     defaultValues: {
       currency: wallets[0]?.currency || undefined,
@@ -68,6 +64,7 @@ export default function EntryModal({
       confirmed: false,
     },
   });
+  const { register, handleSubmit, setError, formState } = form;
   const { errors } = formState;
 
   const review = handleSubmit(values => {
@@ -143,6 +140,7 @@ export default function EntryModal({
           error={errors.confirmed?.message}
           {...register("confirmed")}
         />
+        <FormError error={record.error} form={form} />
         <Button type="submit">Review entry</Button>
       </form>
 
@@ -163,9 +161,11 @@ export default function EntryModal({
               ["Description", entry.note],
             ]}
           />
-          {record.error && (
-            <Notice tone="error">{errorMessage(record.error)}</Notice>
-          )}
+          <FormError
+            error={record.error}
+            form={form}
+            onFieldErrors={() => setEntry(null)}
+          />
           <div className="flex gap-3">
             <Button
               loading={record.isPending}
