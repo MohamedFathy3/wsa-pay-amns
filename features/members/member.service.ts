@@ -13,17 +13,17 @@ import {
 } from "./member.dto";
 import { memberModel } from "./member.model";
 
-export type MemberFilters = {
-  search: string;
-  status: string;
-  network_id: string;
-};
-
 class MemberService extends BaseService {
   private readonly path = "/api/members/index";
 
-  page(filters: MemberFilters, page: number) {
-    return this.list(this.path, memberModel, { filters }, page);
+  /** This endpoint has a fixed page size of 10 and ignores every filter. */
+  page(page: number) {
+    return this.list(this.path, memberModel, {}, page);
+  }
+
+  /** Used for searching, because the endpoint cannot search. */
+  all() {
+    return this.listAll(this.path, memberModel);
   }
 
   async activeCount() {

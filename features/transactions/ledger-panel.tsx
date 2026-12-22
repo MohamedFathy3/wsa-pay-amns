@@ -8,7 +8,6 @@ import { Button } from "@/shared/ui/button";
 import { Field, Input, Select } from "@/shared/ui/field";
 import { Notice } from "@/shared/ui/notice";
 import { Pagination } from "@/shared/ui/pagination";
-import { NetworkSelect } from "@/features/networks/network-select";
 import { TransactionTable } from "./transaction-table";
 import {
   emptyFilters,
@@ -78,7 +77,7 @@ export function LedgerPanel({
 
   return (
     <>
-      <div className="no-print grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+      <div className="no-print grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {memberId && (
           <Field label="Show">
             <Select
@@ -91,14 +90,6 @@ export function LedgerPanel({
               <option value="own">Account entries</option>
               <option value="received">Payments received</option>
             </Select>
-          </Field>
-        )}
-        {!memberId && (
-          <Field label="Network">
-            <NetworkSelect
-              value={filters.network_id}
-              onChange={event => set({ network_id: event.target.value })}
-            />
           </Field>
         )}
         {!memberId && (

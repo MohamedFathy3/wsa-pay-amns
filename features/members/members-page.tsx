@@ -12,12 +12,13 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { DataTable, TwoLines, type Column } from "@/shared/ui/data-table";
-import { Field, Input, Select } from "@/shared/ui/field";
+import { Field, Input } from "@/shared/ui/field";
+import { Notice } from "@/shared/ui/notice";
 import { NetworkBadge } from "@/features/networks/network-badge";
 import { NetworkSelect } from "@/features/networks/network-select";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Pagination } from "@/shared/ui/pagination";
-import { useMembers, usePrefetchMember } from "./member.hooks";
+import { useMembers, useMemberSearch, usePrefetchMember } from "./member.hooks";
 import { memberTone, type Member } from "./member.model";
 
 const CreateMemberModal = dynamic(() => import("./create-member-modal"));
@@ -25,15 +26,14 @@ const CreateMemberModal = dynamic(() => import("./create-member-modal"));
 export function MembersPage() {
   const params = useSearchParams();
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
   const [network, setNetwork] = useState(params.get("network") ?? "");
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
   const term = useDebounced(search.trim());
-  const members = useMembers(
-    { search: term, status, network_id: network },
-    page
-  );
+  const filtering = term !== "" || network !== "";
+  const paged = useMembers(page, !filtering);
+  const found = useMemberSearch(term, network);
+  const members = filtering ? found : paged;
   const prefetch = usePrefetchMember();
 
   const columns: Column<Member>[] = [
@@ -106,7 +106,7 @@ export function MembersPage() {
         }
       />
       <Card>
-        <div className="mb-[18px] grid gap-4 md:grid-cols-[2fr_1fr_1fr]">
+        <div className="mb-[18px] grid gap-4 md:grid-cols-[2fr_1fr]">
           <Field label="Search members">
             <Input
               type="search"
@@ -127,20 +127,6 @@ export function MembersPage() {
               }}
             />
           </Field>
-          <Field label="Status">
-            <Select
-              value={status}
-              onChange={event => {
-                setStatus(event.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">All</option>
-              {appConfig.memberStatuses.map(value => (
-                <option key={value}>{value}</option>
-              ))}
-            </Select>
-          </Field>
         </div>
         <DataTable
           columns={columns}
@@ -148,13 +134,21 @@ export function MembersPage() {
           query={members}
           rowKey={row => row.id}
           empty="No members found"
-          emptyHint="Try another name, ID, email or filter."
+          emptyHint="Try another name, ID or email."
         />
-        {members.data && (
+        {filtering && found.data && !found.data.complete && (
+          <div className="mt-4">
+            <Notice>
+              Searched {found.data.loaded} of {found.data.total} members. Open
+              older members from the list pages.
+            </Notice>
+          </div>
+        )}
+        {!filtering && paged.data && (
           <Pagination
             page={page}
-            lastPage={members.data.lastPage}
-            total={members.data.total}
+            lastPage={paged.data.lastPage}
+            total={paged.data.total}
             onChange={setPage}
           />
         )}

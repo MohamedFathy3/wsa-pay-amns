@@ -1,12 +1,11 @@
 import type { z } from "zod";
-import { asRecord, flag, rawRecord, text } from "@/shared/api/fields";
+import { asRecord, rawRecord, text } from "@/shared/api/fields";
 
+/** NetworkResource: { id, name }. `logo` is read too, for when the API adds it. */
 export const networkModel = rawRecord.transform(row => ({
   id: text(row.id),
   name: text(row.name) || "Unnamed network",
   logo: text(row.logo),
-  active: row.active === undefined ? true : flag(row.active),
-  members: row.members_count === undefined ? null : Number(row.members_count),
 }));
 export type Network = z.output<typeof networkModel>;
 

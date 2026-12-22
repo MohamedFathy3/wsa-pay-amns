@@ -34,9 +34,6 @@ const OpenWalletModal = dynamic(
   () => import("@/features/wallets/open-wallet-modal")
 );
 const SubAccountModal = dynamic(() => import("./sub-account-modal"));
-const MemberNetworkModal = dynamic(
-  () => import("@/features/networks/member-network-modal")
-);
 
 const statusActions: Record<MemberStatus, string> = {
   approved: "Approve member",
@@ -50,7 +47,6 @@ type Dialog =
   | { kind: "wallet"; currency: Currency }
   | { kind: "status"; status: MemberStatus }
   | { kind: "user" }
-  | { kind: "network" }
   | { kind: "password"; id: string; email: string }
   | { kind: "sign-in"; id: string; email: string }
   | null;
@@ -127,20 +123,11 @@ export function MemberPage({ id }: { id: string }) {
               ["Login email", member.loginEmail],
             ]}
           />
-          <div className="border-line mt-5 flex flex-wrap items-center justify-between gap-3 rounded-md border p-3">
-            <div>
-              <div className="text-muted mb-1.5 text-[11px] font-bold uppercase">
-                Network
-              </div>
-              <NetworkBadge large network={member.network} />
+          <div className="border-line mt-5 rounded-md border p-3">
+            <div className="text-muted mb-1.5 text-[11px] font-bold uppercase">
+              Network
             </div>
-            <Button
-              small
-              variant="outline"
-              onClick={() => setDialog({ kind: "network" })}
-            >
-              Change network
-            </Button>
+            <NetworkBadge large network={member.network} />
           </div>
           <div className="mt-6 flex flex-wrap gap-2">
             {appConfig.memberStatuses
@@ -259,13 +246,6 @@ export function MemberPage({ id }: { id: string }) {
           memberId={id}
           memberName={member.name}
           currency={dialog.currency}
-          onClose={close}
-        />
-      )}
-      {dialog?.kind === "network" && (
-        <MemberNetworkModal
-          memberId={id}
-          current={member.network}
           onClose={close}
         />
       )}

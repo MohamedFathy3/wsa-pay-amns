@@ -1,14 +1,15 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
 import { appConfig } from "@/shared/config/app.config";
-import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { CrudPanel } from "@/shared/ui/crud-panel";
+import { Card } from "@/shared/ui/card";
+import { DataTable, type Column } from "@/shared/ui/data-table";
 import { PageHeader } from "@/shared/ui/page-header";
+import { Pagination } from "@/shared/ui/pagination";
 import { NetworkBadge } from "./network-badge";
 import { useNetworks } from "./network.hooks";
 import type { Network } from "./network.model";
@@ -17,17 +18,42 @@ const NetworkModal = dynamic(() => import("./network-modal"));
 
 export function NetworksPage() {
   const [page, setPage] = useState(1);
-  const [deleted, setDeleted] = useState(false);
   const [editing, setEditing] = useState<{ network: Network | null } | null>(
     null
   );
-  const networks = useNetworks({ page, deleted });
+  const networks = useNetworks(page);
+
+  const columns: Column<Network>[] = [
+    { header: "Network", cell: row => <NetworkBadge large network={row} /> },
+    { header: "ID", cell: row => `#${row.id}` },
+    {
+      header: "Action",
+      cell: row => (
+        <div className="flex flex-wrap gap-1">
+          <Button
+            small
+            variant="ghost"
+            icon={<Pencil size={15} />}
+            onClick={() => setEditing({ network: row })}
+          >
+            Rename
+          </Button>
+          <Link
+            href={`${appConfig.routes.members}?network=${row.id}`}
+            className="text-primary-dark inline-flex h-9 items-center px-3 text-sm font-bold hover:underline"
+          >
+            View members
+          </Link>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <>
       <PageHeader
         title="Networks"
-        description="Member networks with their logos. Members pick one when they register."
+        description="Member networks. Members choose one when they apply, and partners can filter by it."
         actions={
           <Button
             icon={<Plus size={17} />}
@@ -37,44 +63,24 @@ export function NetworksPage() {
           </Button>
         }
       />
-      <CrudPanel
-        {...networks}
-        title="All networks"
-        page={page}
-        deleted={deleted}
-        nameOf={row => row.name}
-        onPage={setPage}
-        onDeletedChange={value => {
-          setDeleted(value);
-          setPage(1);
-        }}
-        onEdit={network => setEditing({ network })}
-        columns={[
-          {
-            header: "Network",
-            cell: row => <NetworkBadge large network={row} />,
-          },
-          {
-            header: "Members",
-            cell: row => (
-              <Link
-                href={`${appConfig.routes.members}?network=${row.id}`}
-                className="text-primary-dark font-bold hover:underline"
-              >
-                {row.members ?? "—"} members
-              </Link>
-            ),
-          },
-          {
-            header: "Status",
-            cell: row => (
-              <Badge tone={row.active ? "success" : "neutral"}>
-                {row.active ? "Active" : "Hidden"}
-              </Badge>
-            ),
-          },
-        ]}
-      />
+      <Card>
+        <DataTable
+          columns={columns}
+          rows={networks.list.data?.rows}
+          query={networks.list}
+          rowKey={row => row.id}
+          empty="No networks yet"
+          emptyHint="Add the first network so members can choose it."
+        />
+        {networks.list.data && (
+          <Pagination
+            page={page}
+            lastPage={networks.list.data.lastPage}
+            total={networks.list.data.total}
+            onChange={setPage}
+          />
+        )}
+      </Card>
       {editing && (
         <NetworkModal
           {...networks}

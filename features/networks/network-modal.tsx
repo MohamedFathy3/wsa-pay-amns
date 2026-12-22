@@ -1,11 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { errorMessage } from "@/shared/api/api-error";
 import { Button } from "@/shared/ui/button";
-import { Checkbox, Field, Input } from "@/shared/ui/field";
+import { Field, Input } from "@/shared/ui/field";
 import { Modal } from "@/shared/ui/modal";
 import { Notice } from "@/shared/ui/notice";
 import { NetworkBadge } from "./network-badge";
@@ -23,15 +22,10 @@ export default function NetworkModal({
   onClose: () => void;
 }) {
   const saving = network ? update : create;
-  const [preview, setPreview] = useState(network?.logo ?? "");
-  const { register, control, handleSubmit, setValue, watch, formState } =
-    useForm<NetworkInput>({
-      resolver: zodResolver(networkDto),
-      defaultValues: {
-        name: network?.name ?? "",
-        active: network?.active ?? true,
-      },
-    });
+  const { register, handleSubmit, watch, formState } = useForm<NetworkInput>({
+    resolver: zodResolver(networkDto),
+    defaultValues: { name: network?.name ?? "" },
+  });
   const name = watch("name");
   const close = () => {
     saving.reset();
@@ -44,7 +38,7 @@ export default function NetworkModal({
 
   return (
     <Modal
-      title={network ? "Edit network" : "Add network"}
+      title={network ? "Rename network" : "Add network"}
       busy={saving.isPending}
       onClose={close}
     >
@@ -55,57 +49,18 @@ export default function NetworkModal({
             network={{
               id: "",
               name: name || "Network name",
-              logo: preview,
-              active: true,
-              members: null,
+              logo: network?.logo ?? "",
             }}
           />
         </div>
         <Field label="Network name" error={formState.errors.name?.message}>
           <Input autoComplete="off" {...register("name")} />
         </Field>
-        <Controller
-          control={control}
-          name="logo"
-          render={({ field: { onChange, onBlur, name: field, ref } }) => (
-            <Field
-              label="Logo (PNG, JPG or SVG, up to 2 MB)"
-              error={formState.errors.logo?.message}
-            >
-              <Input
-                type="file"
-                accept="image/*"
-                name={field}
-                ref={ref}
-                onBlur={onBlur}
-                onChange={event => {
-                  const file = event.target.files?.[0];
-                  onChange(file);
-                  setValue("remove_logo", false);
-                  if (file) setPreview(URL.createObjectURL(file));
-                }}
-              />
-            </Field>
-          )}
-        />
-        {network?.logo && (
-          <Checkbox
-            label="Remove the current logo"
-            {...register("remove_logo", {
-              onChange: event =>
-                setPreview(event.target.checked ? "" : network.logo),
-            })}
-          />
-        )}
-        <Checkbox
-          label="Active (members can choose it when registering)"
-          {...register("active")}
-        />
         {saving.error && (
           <Notice tone="error">{errorMessage(saving.error)}</Notice>
         )}
         <Button type="submit" loading={saving.isPending}>
-          {network ? "Save changes" : "Add network"}
+          {network ? "Save name" : "Add network"}
         </Button>
       </form>
     </Modal>
