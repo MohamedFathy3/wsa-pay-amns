@@ -12,6 +12,8 @@ type Options<Input> = {
   /** Shown after the API confirms. */
   success: string;
   invalidate: readonly QueryKey[];
+  /** Runs after the API confirms, before the refresh (e.g. to update the screen at once). */
+  onSuccess?: (data: unknown, input: Input) => void;
 };
 
 /** Every write uses this: same toast, same refresh rules, never sent twice. */
@@ -19,6 +21,7 @@ export function useApiMutation<Input = void>({
   mutationFn,
   success,
   invalidate,
+  onSuccess,
 }: Options<Input>) {
   const client = useQueryClient();
   // `isPending` reaches the button one render late, so a fast double click
@@ -27,7 +30,8 @@ export function useApiMutation<Input = void>({
   const mutation = useMutation<unknown, Error, Input>({
     mutationFn,
     retry: false,
-    onSuccess: () => {
+    onSuccess: (data, input) => {
+      onSuccess?.(data, input);
       toast.success(success);
     },
     onError: error => {

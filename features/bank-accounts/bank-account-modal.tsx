@@ -75,6 +75,15 @@ export default function BankAccountModal({
                   <option value="AccountNumber">Account number</option>
                   <option value="IBAN">IBAN</option>
                 </Select>
+              ) : name === "currency" ? (
+                <Select {...register(name)}>
+                  <option value="">Select currency</option>
+                  {appConfig.mainCurrencies.map(code => (
+                    <option key={code} value={code}>
+                      {code}
+                    </option>
+                  ))}
+                </Select>
               ) : (
                 <Input autoComplete="off" {...register(name)} />
               )}

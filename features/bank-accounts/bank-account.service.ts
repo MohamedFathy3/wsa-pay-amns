@@ -1,6 +1,15 @@
 import type { z } from "zod";
 import { CrudService } from "@/shared/api/base-service";
 import { flag, rawRecord, text } from "@/shared/api/fields";
+import { appConfig } from "@/shared/config/app.config";
+
+type MainCurrency = (typeof appConfig.mainCurrencies)[number];
+const currencyOf = (value: unknown): MainCurrency | "" => {
+  const code = text(value).toUpperCase();
+  return (appConfig.mainCurrencies as readonly string[]).includes(code)
+    ? (code as MainCurrency)
+    : "";
+};
 import { httpClient } from "@/shared/api/http-client";
 import { bankAccountDto, updateBankAccountDto } from "./bank-account.dto";
 
@@ -10,6 +19,7 @@ const bankAccountModel = rawRecord.transform(row => ({
   account_type: text(row.accountType),
   account_number: text(row.accountNumber),
   bank_name: text(row.bankName),
+  currency: currencyOf(row.currency),
   bank_country: text(row.bankCountry),
   beneficiary_bank: text(row.beneficiaryBank),
   beneficiary_bank_address: text(row.beneficiaryBankAddress),

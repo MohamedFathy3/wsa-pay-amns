@@ -79,7 +79,8 @@ export function MemberPage({ id }: { id: string }) {
   const member = query.data;
   // A currency turned off on the Currencies page is hidden here too.
   const offCurrencies = (currencyStatuses.data ?? [])
-    .filter(item => item.state === "off")
+    // "Off" only counts once wallets exist: with none the API reports false.
+    .filter(item => !item.active && item.wallets > 0)
     .map(item => item.currency as string);
   const wallets = (member.wallets ?? []).filter(
     wallet => wallet.currency && wallet.active

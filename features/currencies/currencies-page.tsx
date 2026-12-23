@@ -11,16 +11,7 @@ import { PageHeader } from "@/shared/ui/page-header";
 import { Failed, Loading } from "@/shared/ui/states";
 import type { CurrencyStatusInput } from "./currency.dto";
 import { useCurrencyStatuses, useSetCurrencyStatus } from "./currency.hooks";
-import type { CurrencyState, CurrencyStatus } from "./currency.service";
-
-const badge: Record<
-  CurrencyState,
-  { tone: "success" | "neutral" | "warning"; label: string }
-> = {
-  on: { tone: "success", label: "On" },
-  off: { tone: "neutral", label: "Off" },
-  mixed: { tone: "warning", label: "Partly on" },
-};
+import type { CurrencyStatus } from "./currency.service";
 
 export function CurrenciesPage() {
   const statuses = useCurrencyStatuses();
@@ -41,44 +32,50 @@ export function CurrenciesPage() {
         ) : (
           <ul className="divide-line divide-y">
             {statuses.data.map(item => {
-              const turnOn = item.state !== "on";
+              const empty = item.wallets === 0;
+              const busy =
+                setStatus.isPending &&
+                setStatus.variables?.currency === item.currency;
               return (
                 <li
                   key={item.currency}
-                  className="flex min-h-[84px] flex-wrap items-center justify-between gap-3 py-3"
+                  className="flex min-h-[76px] flex-wrap items-center justify-between gap-3 py-3"
                 >
                   <div>
                     <p className="flex items-center gap-2 text-lg font-bold">
                       {item.currency}
-                      <Badge tone={badge[item.state].tone}>
-                        {badge[item.state].label}
-                      </Badge>
+                      {empty ? (
+                        <Badge tone="neutral">No wallets yet</Badge>
+                      ) : (
+                        <Badge tone={item.active ? "success" : "neutral"}>
+                          {item.active ? "On" : "Off"}
+                        </Badge>
+                      )}
                     </p>
                     <p className="text-muted mt-1 text-sm">
-                      {item.wallets === 0
-                        ? "No member wallets yet"
-                        : `${item.activeWallets} of ${item.wallets} member wallets on`}
+                      {empty
+                        ? "No member has a wallet in this currency, so there is nothing to turn on or off yet"
+                        : item.active
+                          ? `Visible to all members · ${item.wallets} ${item.wallets === 1 ? "wallet" : "wallets"}`
+                          : `Hidden from all members · ${item.wallets} ${item.wallets === 1 ? "wallet" : "wallets"}`}
                     </p>
                   </div>
                   <Button
-                    variant={turnOn ? "primary" : "outline"}
-                    loading={
-                      setStatus.isPending &&
-                      setStatus.variables?.currency === item.currency
-                    }
-                    disabled={setStatus.isPending}
+                    variant={item.active ? "outline" : "primary"}
+                    loading={busy}
+                    disabled={empty || setStatus.isPending}
                     onClick={() =>
-                      turnOn
-                        ? setStatus.mutate({
+                      item.active
+                        ? setPending(item)
+                        : setStatus.mutate({
                             currency: item.currency,
                             active: true,
                           })
-                        : setPending(item)
                     }
                   >
-                    {turnOn
-                      ? `Turn on ${item.currency}`
-                      : `Turn off ${item.currency}`}
+                    {item.active
+                      ? `Turn off ${item.currency}`
+                      : `Turn on ${item.currency}`}
                   </Button>
                 </li>
               );
@@ -86,8 +83,8 @@ export function CurrenciesPage() {
           </ul>
         )}
         <Notice>
-          New wallets open as &ldquo;on&rdquo;. If you open a wallet in a
-          currency that is off, turn the currency off again to hide it.
+          New member wallets open as &ldquo;on&rdquo;. After opening one in a
+          currency that is off, turn the currency off again.
         </Notice>
       </Card>
 
@@ -108,12 +105,7 @@ export function CurrenciesPage() {
             setPending(null);
           }}
         >
-          <DetailList
-            items={[
-              ["Currency", pending.currency],
-              ["Member wallets affected", String(pending.wallets)],
-            ]}
-          />
+          <DetailList items={[["Currency", pending.currency]]} />
           <Notice>
             {pending.currency} will disappear for every member: balances,
             payments and statements on the member site, and member pages here.

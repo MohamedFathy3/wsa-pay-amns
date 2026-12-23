@@ -74,6 +74,15 @@ export function BankAccountsPage() {
               <TwoLines top={row.bank_name || "—"} bottom={row.bank_country} />
             ),
           },
+          {
+            header: "Currency",
+            cell: row =>
+              row.currency ? (
+                <Badge tone="neutral">{row.currency}</Badge>
+              ) : (
+                <span className="text-muted">—</span>
+              ),
+          },
           { header: "SWIFT / BIC", cell: row => row.swift || "—" },
           {
             header: "Status",

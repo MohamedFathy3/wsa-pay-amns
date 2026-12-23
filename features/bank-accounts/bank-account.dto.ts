@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { appConfig } from "@/shared/config/app.config";
 
 const text = z.string().trim().max(255, "Use up to 255 characters");
 const required = text.min(1, "This field is required");
@@ -14,6 +15,8 @@ export const bankAccountDto = z.object({
   account_type: z.enum(["AccountNumber", "IBAN"]),
   account_number: required,
   bank_name: required,
+  /** The currency this account receives. Empty when not set. */
+  currency: z.union([z.enum(appConfig.mainCurrencies), z.literal("")]),
   bank_country: text,
   beneficiary_bank: text,
   beneficiary_bank_address: text,
@@ -35,6 +38,7 @@ export const bankAccountLabels: Record<
 > = {
   account_name: "Account holder",
   bank_name: "Bank name",
+  currency: "Currency",
   account_type: "Account type",
   account_number: "Account number / IBAN",
   swift: "SWIFT / BIC",
