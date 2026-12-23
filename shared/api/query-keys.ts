@@ -7,6 +7,7 @@ export const queryKeys = {
   admins: ["admins"],
   roles: ["roles"],
   networks: ["networks"],
+  currencyStatus: ["currency-status"],
   audit: ["audit"],
   bankAccounts: ["bank-accounts"],
   countries: ["countries"],

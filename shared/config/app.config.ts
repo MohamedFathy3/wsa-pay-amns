@@ -138,6 +138,7 @@ export const appConfig = {
       title: "System",
       items: [
         { label: "Countries", href: "/admin/countries", icon: "countries" },
+        { label: "Currencies", href: "/admin/currencies", icon: "currencies" },
       ],
     },
   ],

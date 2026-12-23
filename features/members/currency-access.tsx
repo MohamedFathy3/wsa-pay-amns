@@ -10,9 +10,12 @@ const mainCurrencies: readonly Currency[] = appConfig.mainCurrencies;
 export const CurrencyAccess = ({
   wallets,
   onEnable,
+  offCurrencies = [],
 }: {
   wallets: Wallet[];
   onEnable: (currency: Currency) => void;
+  /** Turned off for all members on the Currencies page. */
+  offCurrencies?: readonly string[];
 }) => (
   <Card title="Currency access">
     <p className="text-muted mb-3 leading-6">
@@ -22,8 +25,9 @@ export const CurrencyAccess = ({
     {appConfig.currencies
       .filter(
         currency =>
-          mainCurrencies.includes(currency) ||
-          wallets.some(wallet => wallet.currency === currency)
+          !offCurrencies.includes(currency) &&
+          (mainCurrencies.includes(currency) ||
+            wallets.some(wallet => wallet.currency === currency))
       )
       .map(currency => {
         const wallet = wallets.find(item => item.currency === currency);

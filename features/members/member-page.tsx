@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
 import { NetworkBadge } from "@/features/networks/network-badge";
+import { useCurrencyStatuses } from "@/features/currencies/currency.hooks";
 import { LedgerPanel } from "@/features/transactions/ledger-panel";
 import type { EntryType } from "@/features/wallets/wallet.dto";
 import {
@@ -58,6 +59,7 @@ type Dialog =
 
 export function MemberPage({ id }: { id: string }) {
   const router = useRouter();
+  const currencyStatuses = useCurrencyStatuses();
   const [dialog, setDialog] = useState<Dialog>(null);
   const query = useMember(id);
   const changeStatus = useMemberStatus(id);
@@ -75,7 +77,13 @@ export function MemberPage({ id }: { id: string }) {
     return <Failed error={query.error} onRetry={() => void query.refetch()} />;
 
   const member = query.data;
-  const wallets = (member.wallets ?? []).filter(wallet => wallet.currency);
+  // A currency turned off on the Currencies page is hidden here too.
+  const offCurrencies = (currencyStatuses.data ?? [])
+    .filter(item => item.state === "off")
+    .map(item => item.currency as string);
+  const wallets = (member.wallets ?? []).filter(
+    wallet => wallet.currency && wallet.active
+  );
 
   return (
     <>
@@ -176,6 +184,7 @@ export function MemberPage({ id }: { id: string }) {
         </Card>
         <CurrencyAccess
           wallets={wallets}
+          offCurrencies={offCurrencies}
           onEnable={currency => setDialog({ kind: "wallet", currency })}
         />
       </div>

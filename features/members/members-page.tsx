@@ -78,13 +78,15 @@ export function MembersPage() {
     {
       header: "Balances",
       cell: row =>
-        row.wallets?.length ? (
+        row.wallets?.some(wallet => wallet.active) ? (
           <div className="text-muted space-y-1.5 text-[11px] tabular-nums">
-            {row.wallets.map(wallet => (
-              <div key={wallet.id || wallet.currency}>
-                {formatMoney(wallet.balance, wallet.currency)}
-              </div>
-            ))}
+            {row.wallets
+              .filter(wallet => wallet.active)
+              .map(wallet => (
+                <div key={wallet.id || wallet.currency}>
+                  {formatMoney(wallet.balance, wallet.currency)}
+                </div>
+              ))}
           </div>
         ) : (
           <span className="text-muted text-[11px]">

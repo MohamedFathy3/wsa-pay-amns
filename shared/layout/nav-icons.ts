@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Coins,
   Building2,
   ChartColumn,
   Globe2,
@@ -22,4 +23,5 @@ export const navIcons: Record<IconName, LucideIcon> = {
   access: ShieldCheck,
   audit: SlidersHorizontal,
   countries: Globe2,
+  currencies: Coins,
 };
