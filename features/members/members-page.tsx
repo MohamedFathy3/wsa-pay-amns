@@ -57,11 +57,22 @@ export function MembersPage() {
       cell: row => <Badge tone={memberTone(row.status)}>{row.status}</Badge>,
     },
     {
-      header: "Email",
+      header: "Emails",
       cell: row => (
-        <span className="break-all">
-          {row.companyEmail || row.loginEmail || "—"}
-        </span>
+        <dl className="space-y-1 text-[13px]">
+          <div>
+            <dt className="text-muted text-[11px] font-bold uppercase">
+              Login email
+            </dt>
+            <dd className="break-all">{row.loginEmail || "—"}</dd>
+          </div>
+          <div>
+            <dt className="text-muted text-[11px] font-bold uppercase">
+              Company email
+            </dt>
+            <dd className="break-all">{row.companyEmail || "—"}</dd>
+          </div>
+        </dl>
       ),
     },
     {

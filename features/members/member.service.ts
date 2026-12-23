@@ -57,10 +57,13 @@ class MemberService extends BaseService {
     return this.http.request("POST", `/api/members/${this.id(id)}`, form);
   }
 
-  /** Soft delete: the member is hidden; wallets and ledger rows are kept. */
+  /**
+   * DELETE /api/members/delete with { ids } — soft delete: the member is
+   * hidden; wallets and ledger rows are kept.
+   */
   remove(id: string) {
     const dto = toDto(deleteMembersDto, { ids: [Number(id)] });
-    return this.http.request("DELETE", `/api/members/${this.id(id)}`, dto);
+    return this.http.request("DELETE", "/api/members/delete", dto);
   }
 
   setStatus(id: string, status: MemberStatus) {

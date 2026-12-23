@@ -76,7 +76,7 @@ export const resetPasswordDto = z.object({
   user_id: z.string().regex(/^\d+$/).transform(Number),
 });
 
-/** DELETE /api/members/{id} — the API reads the ids from the body. */
+/** DELETE /api/members/delete — the API reads the ids from the body. */
 export const deleteMembersDto = z.object({
   ids: z.array(z.number().int().positive()).min(1),
 });
